@@ -1,0 +1,1 @@
+static constexpr uint32_t k_frame_count = 3; 

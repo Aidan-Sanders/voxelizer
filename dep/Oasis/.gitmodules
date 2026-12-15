@@ -1,0 +1,15 @@
+[submodule "dep/glm"]
+	path = dep/glm
+	url = https://github.com/g-truc/glm.git
+[submodule "dep/parallel-hashmap"]
+	path = dep/parallel-hashmap
+	url = https://github.com/greg7mdp/parallel-hashmap.git
+[submodule "dep/libfork"]
+	path = dep/libfork
+	url = https://github.com/ConorWilliams/libfork.git
+[submodule "dep/spdlog"]
+	path = dep/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "dep/fmt"]
+	path = dep/fmt
+	url = https://github.com/fmtlib/fmt.git

@@ -1,0 +1,19 @@
+site_name: vkpp
+site_url: https://www.refugestudios.com.au/
+site_description: Vulkan Framework.
+site_author: Refuge Studios
+
+repo_url: https://github.com/refugestudios/vkpp/
+edit_uri: blob/master/docs/
+
+
+
+nav:
+  - Home: index.md
+  - Classes:
+    - Acceleration Structure: acceleration_structure.md
+    - Allocator: allocator.md
+    - Base: base.md
+    - Buffer Base: buffer_base.md
+  - Examples:
+    - Create a Window: examples/glfw_window.md
