@@ -10,3 +10,39 @@
 [submodule "dep/assimp"]
 	path = dep/assimp
 	url = https://github.com/assimp/assimp.git
+[submodule "dep/vkpp/lib/volk"]
+	path = dep/vkpp/lib/volk
+	url = https://github.com/zeux/volk.git
+[submodule "dep/vkpp/lib/glfw"]
+	path = dep/vkpp/lib/glfw
+	url = https://github.com/glfw/glfw.git
+[submodule "dep/vkpp/lib/imgui"]
+	path = dep/vkpp/lib/imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "dep/vkpp/lib/VulkanMemoryAllocator"]
+	path = dep/vkpp/lib/VulkanMemoryAllocator
+	url = https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
+[submodule "dep/vkpp/lib/Vulkan-Headers"]
+	path = dep/vkpp/lib/Vulkan-Headers
+	url = https://github.com/KhronosGroup/Vulkan-Headers.git
+[submodule "dep/glfwpp/lib/glfw"]
+	path = dep/glfwpp/lib/glfw
+	url = https://github.com/glfw/glfw.git
+[submodule "dep/glfwpp/lib/imgui"]
+	path = dep/glfwpp/lib/imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "dep/Oasis/dep/glm"]
+	path = dep/Oasis/dep/glm
+	url = https://github.com/g-truc/glm.git
+[submodule "dep/Oasis/dep/parallel-hashmap"]
+	path = dep/Oasis/dep/parallel-hashmap
+	url = https://github.com/greg7mdp/parallel-hashmap.git
+[submodule "dep/Oasis/dep/libfork"]
+	path = dep/Oasis/dep/libfork
+	url = https://github.com/ConorWilliams/libfork.git
+[submodule "dep/Oasis/dep/spdlog"]
+	path = dep/Oasis/dep/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "dep/Oasis/dep/fmt"]
+	path = dep/Oasis/dep/fmt
+	url = https://github.com/fmtlib/fmt.git
