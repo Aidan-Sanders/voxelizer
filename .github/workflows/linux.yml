@@ -84,26 +84,3 @@ jobs:
         with:
           path: ./${{ matrix.config.artifact }}
           name: ${{ matrix.config.artifact }}
-
-
-  release:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: linux_x11_64.7z
-          path: ./
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          release_name: "Latest Release"
-          draft: false
-          prerelease: false
-          files: ./linux_x11_64.7z
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

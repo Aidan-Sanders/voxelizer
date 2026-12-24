@@ -46,6 +46,8 @@ jobs:
           version: latest
           cache: true
 
+      - uses: microsoft/setup-msbuild@v2
+
       - name: Configure
         shell: bash
         run: |
@@ -87,12 +89,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Download Windows MSVC 32-bit Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: windows_msvc_32.7z
-          path: ./
-
       - name: Download Windows MSVC 64-bit Artifact
         uses: actions/download-artifact@v4
         with:
@@ -110,7 +106,6 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            windows_msvc_32.7z
             windows_msvc_64.7z
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
