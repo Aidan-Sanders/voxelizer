@@ -53,10 +53,10 @@ bool renderer::initialize(const std::string& filename, glfw::window& wnd, backen
 
       octree_builder builder(loader.m_scene);
       if (step_level == 0) {
-        builder.build_svo(levels);
+        builder.build_svo(levels, false, std::nullopt, true);
         builder.to_dag();
       } else {
-        builder.build_dag(levels, step_level);
+        builder.build_dag(levels, step_level, true);
       }
 
       builder.propagate_yuv();

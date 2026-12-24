@@ -54,23 +54,24 @@ void main()
   //return;
   vec3 oPos, oNormal;
   uint oIter;
-  bool oHit;
+  uint oVoxColor = 0u;
+  bool oHit = false;
 
   if (uBeamEnable == 1)
   {
     float beam = textureLod(uBeam, coord, 0).r * 0.98;
     if (!isinf(beam))
     {
-      oHit = DAG_RayMarch(uMaxLevel, uProjFactor, 
-                          beam, o + beam * d, 
-                          d, oPos, oNormal, oIter);
+      oHit = DAG_RayMarch(uMaxLevel, uProjFactor,
+                          beam, o + beam * d,
+                          d, oPos, oNormal, oIter, oVoxColor);
     }
-     
+
   }
-  else 
+  else
   {
     oHit = DAG_RayMarch(uMaxLevel, uProjFactor,
-                        0.0, o, d, oPos, oNormal, oIter);
+                        0.0, o, d, oPos, oNormal, oIter, oVoxColor);
   }
 /*
   oHit = DAG_RayMarch(uMaxLevel,uProjFactor, 
@@ -93,9 +94,11 @@ void main()
     // Position visualization (centered around origin)
     color = oPos - 1.0;
   }
-  else if (uViewType == 2) 
+  else if (uViewType == 2)
   {
-    color = Heat(float(oIter) / 128.0);
+    color = vec3(float((oVoxColor >> 16) & 0xFFu),
+                 float((oVoxColor >>  8) & 0xFFu),
+                 float( oVoxColor        & 0xFFu)) / 255.0;
   }
   else 
   {

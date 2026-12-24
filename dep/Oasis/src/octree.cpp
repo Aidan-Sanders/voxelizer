@@ -306,9 +306,9 @@ void octree_builder::build_svo(uint8_t levels,
 
                     // Optional: texture lookup can be added here
 
-                    node.rgb[0] = int(color[0] * 255.0f);
-                    node.rgb[1] = int(color[1] * 255.0f);
-                    node.rgb[2] = int(color[2] * 255.0f);
+                    node.yuv[0] = color[0] * 255.0f;
+                    node.yuv[1] = color[1] * 255.0f;
+                    node.yuv[2] = color[2] * 255.0f;
                 }
             }
         }
@@ -532,21 +532,20 @@ void octree_builder::propagate_yuv()
     {
         for (auto& parent : m_octree.m_data[lev])
         {
-            // Find the first valid child with a color
-            bool color_set = false;
+            std::array<float, 3> sum = {0.0f, 0.0f, 0.0f};
+            int count = 0;
             for (int i = 0; i < 8; ++i)
             {
                 if (parent.has_child(i))
                 {
                     const auto& child = m_octree.m_data[lev + 1][parent.children[i]];
-                    parent.yuv = child.yuv; // Copy child's color to parent
-                    color_set = true;
-                    break;
+                    for (int c = 0; c < 3; ++c) sum[c] += child.yuv[c];
+                    ++count;
                 }
             }
-
-            // If no children, set black by default
-            if (!color_set)
+            if (count > 0)
+                for (int c = 0; c < 3; ++c) parent.yuv[c] = sum[c] / float(count);
+            else
                 parent.yuv = {0.0f, 0.0f, 0.0f};
         }
     }

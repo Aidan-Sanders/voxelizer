@@ -33,9 +33,10 @@ bool DAG_RayMarch(in uint leaf_level,
                   in const float proj_factor,
                   in const float proj_bias,
                   vec3 o, vec3 d,
-                  out vec3 o_pos, 
-                  out vec3 o_normal, 
-                  out uint o_iter);
+                  out vec3 o_pos,
+                  out vec3 o_normal,
+                  out uint o_iter,
+                  out uint o_color);
 
 bool DAG_RayMarchCoarse(in const uint leaf_level, 
                         in const float proj_factor,
@@ -80,11 +81,13 @@ bool DAG_RayMarch(in uint leaf_level,
                   in const float proj_factor,
                   in const float proj_bias,
                   vec3 o, vec3 d,
-                  out vec3 o_pos, 
-                  out vec3 o_normal, 
-                  out uint o_iter)
+                  out vec3 o_pos,
+                  out vec3 o_normal,
+                  out uint o_iter,
+                  out uint o_color)
 {
   uint iter = 0u;
+  o_color = 0u;
 
   const float epsilon = uintBitsToFloat((127u - STACK_SIZE) << 23u); // exp2f(-STACK_SIZE)
   d.x = abs(d.x) > epsilon ? d.x : (d.x >= 0 ? epsilon : -epsilon);
@@ -148,8 +151,13 @@ bool DAG_RayMarch(in uint leaf_level,
       vec3 t_center = half_scale_exp2 * t_coef + t_corner;
 
       // LEAF
-      if (scale <= leaf_scale || scale_exp2 * proj_factor < tc_max + proj_bias)
-				break;
+      if (scale <= leaf_scale || scale_exp2 * proj_factor < tc_max + proj_bias) {
+        // parent + 1 is the color word for the current node.
+        // Leaf-level nodes have no child pointer slots, so we cannot
+        // follow a child pointer here — read the parent's packed color directly.
+        o_color = uDAG[parent + 1];
+        break;
+      }
 
       // PUSH
       if (tc_max < h) {
@@ -158,14 +166,13 @@ bool DAG_RayMarch(in uint leaf_level,
       }
       h = tc_max;
 
-      // Fetch new parent node
-	    parent = uDAG[parent + bitCount((cur & 0xFF) >> linear_idx)];
-
+      // Fetch new parent node (skip color word at offset +1)
       mirror_mask ^= uvec3(
-        (parent >> (linear_idx +  8)) & 1u,
-        (parent >> (linear_idx + 16)) & 1u,
-        (parent >> (linear_idx + 24)) & 1u
+        (cur >> (linear_idx +  8)) & 1u,
+        (cur >> (linear_idx + 16)) & 1u,
+        (cur >> (linear_idx + 24)) & 1u
       );
+	    parent = uDAG[parent + 1 + bitCount((cur & 0xFF) >> linear_idx)];
 
       idx = 0u;
       --scale;
@@ -346,11 +353,11 @@ bool DAG_RayMarchCoarse(in const uint leaf_level,
       }
       h = tc_max;
 
-      // Fetch new parent node
-	    parent = uDAG[parent + bitCount((cur & 0xFF) >> linear_idx)];
+      // Fetch new parent node (skip color word at offset +1)
       mirror_mask ^= ((cur >> (8u + linear_idx)) & 1u)
                    | (((cur >> (16u + linear_idx)) & 1u) << 1u)
                    | (((cur >> (24u + linear_idx)) & 1u) << 2u);
+	    parent = uDAG[parent + 1 + bitCount((cur & 0xFF) >> linear_idx)];
 
       idx = 0u;
       --scale;

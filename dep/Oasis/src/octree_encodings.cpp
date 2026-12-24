@@ -451,79 +451,66 @@ void ussvdag::encode(const octree& tree)
     */
 
   m_data.clear();
-  m_data.reserve( tree.node_count());
-  m_color_data.reserve( tree.node_count() );
+  m_color_data.clear();
+  m_data.reserve(tree.node_count() * 2);
+  m_color_data.reserve(tree.node_count());
   m_bbox        = tree.bbox();
   m_root_side   = tree.root_side();
   m_levels      = tree.level_count();
   m_voxel_count = tree.voxel_count();
   m_node_count  = tree.node_count();
 
-
   const node_data &octree_data = tree.data();
 
   std::vector<uint32_t> true_ptrs;
   uint32_t counter = 0;
 
-  //m_clock = std::chrono::steady_clock::now();
-
-  // Build child index mapping
-  for (unsigned int lev = 0; lev < m_levels; ++lev) 
+  // Build child index mapping.
+  // Each node occupies: 1 header word + 1 color word + N child-pointer words.
+  for (unsigned int lev = 0; lev < m_levels; ++lev)
   {
-    for (unsigned int i = 0; i < octree_data[lev].size(); ++i) 
+    for (unsigned int i = 0; i < octree_data[lev].size(); ++i)
     {
       true_ptrs.push_back(counter);
-      counter += (lev < m_levels - 1) ? octree_data[lev][i].children_count() + 1 : 1;
+      counter += (lev < m_levels - 1) ? octree_data[lev][i].children_count() + 2 : 2;
     }
   }
 
   m_first_leaf_ptr = counter;
   unsigned int lev_size_acum = 0;
 
-  for (unsigned int lev = 0; lev < m_levels; ++lev) 
+  for (unsigned int lev = 0; lev < m_levels; ++lev)
   {
     unsigned int lev_size = (unsigned int)octree_data[lev].size();
     lev_size_acum += lev_size;
-    for (unsigned int i = 0; i < lev_size; ++i) 
+    for (unsigned int i = 0; i < lev_size; ++i)
     {
       const octree_node_t &n = octree_data[lev][i];
-      //------------------------------------------------------------
-      // Pack header: [mirrorZ][mirrorY][mirrorX][childMask]
-      //------------------------------------------------------------
+
+      // Word 0: [mirrorZ][mirrorY][mirrorX][childMask]
       uint32_t node_header =
         n.children_mirrored_bitmask[2] << 24U |
         n.children_mirrored_bitmask[1] << 16U |
         n.children_mirrored_bitmask[0] << 8U  |
         n.children_bitmask;
-
       m_data.push_back(node_header);
 
-      // Extract RGB (stored in n.yuv[] even though the name is wrong)
+      // Word 1: 0x00RRGGBB color
       uint8_t R = uint8_t(n.yuv[0]);
       uint8_t G = uint8_t(n.yuv[1]);
       uint8_t B = uint8_t(n.yuv[2]);
-
-      // Print RGB for debugging
-      //spdlog::info("Node RGB: R={} G={} B={}", R, G, B);
-
-      // Pack into 0xRRGGBB
       uint32_t rgb = (uint32_t(R) << 16) | (uint32_t(G) << 8) | uint32_t(B);
-
-      // Store into color buffer
+      m_data.push_back(rgb);
       m_color_data.push_back(rgb);
 
-      if (m_data.size() < m_first_leaf_ptr) 
+      // Words 2+: child pointers (non-leaf nodes only)
+      if (lev < m_levels - 1)
       {
-        counter = 0;
-        for (int k = 7; k >= 0; --k) 
+        for (int k = 7; k >= 0; --k)
         {
-          if (n.children[k] != std::numeric_limits<Word>::max() - 1u) 
-          {
+          if (n.children[k] != std::numeric_limits<Word>::max() - 1u)
             m_data.push_back(true_ptrs[n.children[k] + lev_size_acum]);
-            counter++;
-          }
         }
-          
       }
     }
   }

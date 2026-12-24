@@ -19,6 +19,7 @@
 // THE SOFTWARE.
 //
 #include "vkpp/imgui_renderer.hpp"
+#include <cstddef>
 #include <imgui.h>
 #include <imgui_internal.h>
 #include "vkpp/buffer.hpp"
@@ -152,15 +153,15 @@ void imgui_renderer::create_descriptor(const ptr<device> &device)
       attribute_desc[0].location = 0;
       attribute_desc[0].binding = binding_desc[0].binding;
       attribute_desc[0].format = VK_FORMAT_R32G32_SFLOAT;
-      attribute_desc[0].offset = IM_OFFSETOF(ImDrawVert, pos);
+      attribute_desc[0].offset = offsetof(ImDrawVert, pos);
       attribute_desc[1].location = 1;
       attribute_desc[1].binding = binding_desc[0].binding;
       attribute_desc[1].format = VK_FORMAT_R32G32_SFLOAT;
-      attribute_desc[1].offset = IM_OFFSETOF(ImDrawVert, uv);
+      attribute_desc[1].offset = offsetof(ImDrawVert, uv);
       attribute_desc[2].location = 2;
       attribute_desc[2].binding = binding_desc[0].binding;
       attribute_desc[2].format = VK_FORMAT_R8G8B8A8_UNORM;
-      attribute_desc[2].offset = IM_OFFSETOF(ImDrawVert, col);
+      attribute_desc[2].offset = offsetof(ImDrawVert, col);
 
       VkPipelineVertexInputStateCreateInfo vertex_input_info = {};
       vertex_input_info.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;

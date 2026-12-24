@@ -121,7 +121,7 @@ void octree_tracer_vulkan::create_layouts(const vkpp::ptr<vkpp::device> &device)
       m_octree_ptr->get_descriptor_set_layout(), 
       m_camera_ptr->get_descriptor_set_layout()
     },
-	  {{VK_SHADER_STAGE_FRAGMENT_BIT, 0, 3 * sizeof(uint32_t) + sizeof(float)}});
+	  {{VK_SHADER_STAGE_FRAGMENT_BIT, 0, 4 * sizeof(uint32_t) + sizeof(float)}});
 }
 
 void octree_tracer_vulkan::create_frame_resources(const vkpp::ptr<vkpp::device> &device, uint32_t frame_count) 
@@ -315,13 +315,8 @@ void octree_tracer_vulkan::cmd_beam_render_pass(
 	command_buffer->cmd_push_constants(m_beam_pipeline_layout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 
                                      sizeof(uint_push_constants), uint_push_constants);
   
-  float float_push_constants[] = {projection_factor};
-  command_buffer->cmd_push_constants(m_beam_pipeline_layout, VK_SHADER_STAGE_FRAGMENT_BIT, 
-                                     sizeof(uint_push_constants), sizeof(float_push_constants), 
-                                     float_push_constants);
-
-  float origin_size = exp2f(1.0f - m_octree_ptr->get_level());
-	command_buffer->cmd_push_constants(m_beam_pipeline_layout, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(uint_push_constants), sizeof(float), &origin_size);
+  command_buffer->cmd_push_constants(m_beam_pipeline_layout, VK_SHADER_STAGE_FRAGMENT_BIT,
+                                     sizeof(uint_push_constants), sizeof(float), &projection_factor);
 	command_buffer->cmd_draw(3, 1, 0, 0);
 	command_buffer->cmd_end_render_pass();
 }
