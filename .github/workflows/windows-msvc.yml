@@ -40,7 +40,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: 'recursive'
-          token: ${{ secrets.GH_SUBMODULE_PAT }}
 
       - uses: humbletim/install-vulkan-sdk@v1.2
         with:
